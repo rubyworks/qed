@@ -16,7 +16,7 @@ module QED
       @_applique = demo.applique_prime
 
       @_file     = demo.file
-      @_root     = options[:root] || $ROOT  # FIXME
+      @_tmpdir   = options[:tmpdir]
 
       @_features = []
 
@@ -164,28 +164,34 @@ module QED
       end
     end
 
-    # Helper method to clear temporary work directory.
+    # Helper method to clear the temporary work directory, the one the
+    # demos are run in (usually `tmp/qed` in the project). Everything in
+    # it is removed, hidden files included; the directory itself stays.
+    #
+    # It is an error to call it when the demos are not being run in a
+    # temporary directory, as with the `--rooted` option, since the
+    # directory cleared would then be the project itself.
     #
     def clear_working_directory!
-      dir = @_root
-      dir = File.expand_path(dir)
-
-      if dir == '/' or dir == File.expand_path('~')
-        abort "DANGER! Trying to use home or root as a temporary directory!"
+      unless @_tmpdir
+        raise "No temporary directory to clear: " \
+              "the demos are being run from the project's root."
       end
 
-      entries = Dir.glob(File.join(dir, '**/*'))
+      dir = File.expand_path(@_tmpdir)
 
-      dirs, files = entries.partition{ |f| File.directory?(f) }
+      if dir == '/' or dir == File.expand_path('~') or dir == File.expand_path(Utils.root)
+        abort "DANGER! Trying to use home, root or the project as a temporary directory!"
+      end
 
-      files.each { |file| FileUtils.rm(file)   }
-      dirs.each  { |dir|  FileUtils.rmdir(dir) }
+      return unless File.directory?(dir)
+
+      require 'fileutils'
+
+      Dir.children(dir).each do |entry|
+        FileUtils.rm_rf(File.join(dir, entry))
+      end
     end
-
-    # TODO: Project's root directory.
-    #def rootdir
-    #  @_root
-    #end
 
     # Redirect constant missing to toplevel (i.e. Object). This is 
     # to allow the evaluation scope to emulate the toplevel.

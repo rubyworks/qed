@@ -27,13 +27,21 @@ module QED
       @demo  = demo
       @steps = demo.steps
 
-      #@settings  = options[:settings]
+      @settings  = options[:settings]
       @applique  = options[:applique]  # BOOLEAN FLAG
 
       @observers = options[:observers].to_a
       @observers += applique_observers
 
-      @scope     = options[:scope] || Scope.new(demo)
+      @scope     = options[:scope] || Scope.new(demo, :tmpdir=>temporary_directory)
+    end
+
+    # The temporary directory the demos are run in, or nil when they are
+    # run from the project's root (--rooted) or outside of a session.
+    def temporary_directory
+      return nil unless @settings
+      return nil if @settings.rooted
+      @settings.tmpdir
     end
 
     # Collect applique all the signal-based advice and wrap their evaluation

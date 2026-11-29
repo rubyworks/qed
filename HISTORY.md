@@ -1,5 +1,16 @@
 # RELEASE HISTORY
 
+## Unreleased
+
+Bug Fixes:
+
+* The `clear_working_directory!` helper works again. It raised a TypeError
+  ("no implicit conversion of nil into String"), as the directory it was
+  to clear was never set. It now clears the temporary directory the
+  demonstrations are run in, hidden files included, and raises an error
+  if they are being run from the project's root (`--rooted`), where there
+  is no temporary directory.
+
 ## 3.0.1 | 2026-11-13
 
 Bug Fixes:
