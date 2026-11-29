@@ -1,6 +1,6 @@
 # RELEASE HISTORY
 
-## Unreleased
+## 3.0.2 | 2026-11-29
 
 Bug Fixes:
 
